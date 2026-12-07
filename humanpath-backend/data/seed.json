@@ -1,0 +1,379 @@
+{
+  "version": "1.0",
+  "personas": [
+    {
+      "id": "new_user",
+      "label": "New User",
+      "description": "First visit, no account, average tech skills.",
+      "color": "#3b82f6",
+      "steps": [
+        { "label": "Opening the landing page", "action": "GET /" },
+        { "label": "Reading the hero section", "action": "scroll to 400px" },
+        { "label": "Looking for a primary action", "action": "scan visible buttons" },
+        { "label": "Clicking the main call to action", "action": "click #cta" },
+        { "label": "Finishing the task", "action": "submit form" }
+      ]
+    },
+    {
+      "id": "confused_user",
+      "label": "Confused User",
+      "description": "Struggles with unclear labels and dead ends.",
+      "color": "#f59e0b",
+      "steps": [
+        { "label": "Opening the landing page", "action": "GET /" },
+        { "label": "Trying to find where to start", "action": "hover 4 menu items" },
+        { "label": "Opening a help page by mistake", "action": "click 'Learn more'" },
+        { "label": "Returning to the home page", "action": "browser back" },
+        { "label": "Attempting the task again", "action": "click secondary link" }
+      ]
+    },
+    {
+      "id": "keyboard_lowvision",
+      "label": "Keyboard / Low Vision",
+      "description": "Navigates by keyboard with the screen zoomed to 200%.",
+      "color": "#8b5cf6",
+      "steps": [
+        { "label": "Tab to the first focusable element", "action": "key Tab x1" },
+        { "label": "Checking focus visibility", "action": "inspect :focus-visible" },
+        { "label": "Zooming the page to 200%", "action": "ctrl + +" },
+        { "label": "Looking for a skip link", "action": "key Tab x6" },
+        { "label": "Attempting the task with keyboard only", "action": "key Enter" }
+      ]
+    },
+    {
+      "id": "mobile_impatient",
+      "label": "Mobile Impatient",
+      "description": "Phone in one hand, wants it done in under a minute.",
+      "color": "#10b981",
+      "steps": [
+        { "label": "Opening on a 390px viewport", "action": "emulate iPhone 13" },
+        { "label": "Thumbing through the first screen", "action": "swipe up" },
+        { "label": "Looking for the primary button", "action": "tap-area scan" },
+        { "label": "Tapping the first button seen", "action": "tap (312, 640)" },
+        { "label": "Giving up after 45 seconds", "action": "close tab" }
+      ]
+    }
+  ],
+  "goals": {
+    "checkout": {
+      "id": "checkout",
+      "label": "Checkout",
+      "aliases": ["checkout", "buy", "purchase", "payment", "check out"],
+      "expected_steps": 5,
+      "issues": [
+        {
+          "code": "CHK-CTA-BELOW-FOLD",
+          "severity": "high",
+          "category": "Visual hierarchy",
+          "title": "Checkout button sits below the fold on 390px screens",
+          "found_by": ["mobile_impatient"],
+          "found_at_step": 3,
+          "likely_cause": "The hero image is fixed at 420px tall, which pushes the primary button to y=812.",
+          "impact": "42% of mobile visitors never see the button without scrolling.",
+          "suggested_fix": "Move the primary CTA above the hero image and pin it to a bottom bar on mobile.",
+          "fix_code": "<a class=\"btn btn-primary cta-sticky\" href=\"/cart\">Go to checkout</a>\n\n.cta-sticky { position: sticky; bottom: 0; width: 100%; }"
+        },
+        {
+          "code": "CHK-COUPON-DEADEND",
+          "severity": "critical",
+          "category": "Checkout flow",
+          "title": "Coupon field rejects valid codes with no error message",
+          "found_by": ["confused_user"],
+          "found_at_step": 4,
+          "likely_cause": "The coupon call returns 422 and the UI only clears the input, so the user sees nothing.",
+          "impact": "Users think the discount applied and abandon at payment when the total does not change.",
+          "suggested_fix": "Show an inline error under the field and keep the typed code in place.",
+          "fix_code": "try {\n  await applyCoupon(code);\n} catch (err) {\n  setError(err.message || 'This code is not valid');\n}"
+        },
+        {
+          "code": "CHK-GUEST-ACCOUNT-WALL",
+          "severity": "critical",
+          "category": "Checkout flow",
+          "title": "Guest checkout is hidden behind 'Create an account'",
+          "found_by": ["new_user", "mobile_impatient"],
+          "found_at_step": 5,
+          "likely_cause": "The account step has no secondary action; the guest link is rendered off-screen with a negative margin.",
+          "impact": "Account creation is the top drop-off point in the funnel.",
+          "suggested_fix": "Add a visible 'Continue as guest' button under the email field.",
+          "fix_code": "<button class=\"btn btn-ghost\" onClick={checkoutAsGuest}>Continue as guest</button>"
+        },
+        {
+          "code": "CHK-FOCUS-LOST",
+          "severity": "high",
+          "category": "Accessibility",
+          "title": "Keyboard focus disappears when the cart drawer opens",
+          "found_by": ["keyboard_lowvision"],
+          "found_at_step": 2,
+          "likely_cause": "The drawer is appended to the body and focus is never moved into it.",
+          "impact": "Keyboard users cannot reach the checkout button at all.",
+          "suggested_fix": "Move focus to the drawer heading and trap it until the drawer closes.",
+          "fix_code": "useEffect(() => {\n  if (open) drawerRef.current?.querySelector('h2')?.focus();\n}, [open]);"
+        },
+        {
+          "code": "CHK-LABEL-VAGUE",
+          "severity": "medium",
+          "category": "Copy",
+          "title": "'Continue' button does not say what happens next",
+          "found_by": ["new_user"],
+          "found_at_step": 4,
+          "likely_cause": "Generic button label reused across three different steps.",
+          "impact": "Users hesitate at the payment step and go back to re-check the cart.",
+          "suggested_fix": "Label the button after the next step: 'Continue to payment'.",
+          "fix_code": "<button className=\"btn btn-primary\">Continue to payment</button>"
+        },
+        {
+          "code": "CHK-SLOW-CONFIRM",
+          "severity": "medium",
+          "category": "Performance",
+          "title": "Order confirmation takes 4.2s to appear",
+          "found_by": ["mobile_impatient"],
+          "found_at_step": 5,
+          "likely_cause": "The confirmation screen waits for the receipt email call before rendering.",
+          "impact": "Users tap 'Place order' twice and create duplicate orders.",
+          "suggested_fix": "Render the confirmation immediately and send the receipt in the background.",
+          "fix_code": "showConfirmation(order);\nsendReceipt(order).catch(console.warn);"
+        }
+      ],
+      "regression": {
+        "code": "CHK-STICKY-OVERLAP",
+        "severity": "low",
+        "category": "Visual hierarchy",
+        "title": "New sticky checkout bar covers the cookie banner",
+        "found_by": ["mobile_impatient"],
+        "found_at_step": 2,
+        "likely_cause": "Both elements use bottom: 0 with no shared offset.",
+        "impact": "First-time visitors on mobile cannot dismiss the cookie banner.",
+        "suggested_fix": "Stack the banner above the sticky bar with a CSS variable offset.",
+        "fix_code": ".cookie-banner { bottom: calc(var(--cta-height) + 12px); }"
+      }
+    },
+    "signup": {
+      "id": "signup",
+      "label": "Sign Up",
+      "aliases": ["signup", "sign up", "register", "registration", "create account"],
+      "expected_steps": 4,
+      "issues": [
+        {
+          "code": "SIGNUP-CTA-HIDDEN",
+          "severity": "high",
+          "category": "Visual hierarchy",
+          "title": "Sign Up button is hard to find",
+          "found_by": ["new_user", "confused_user"],
+          "found_at_step": 3,
+          "likely_cause": "The sign-up link uses the same ghost style as the navigation links and sits in the footer on mobile.",
+          "impact": "Visitors read the page but leave without creating an account.",
+          "suggested_fix": "Promote sign up to a solid primary button in the header and repeat it after the hero.",
+          "fix_code": "<a class=\"btn btn-primary\" href=\"/signup\">Sign up free</a>"
+        },
+        {
+          "code": "SIGNUP-PASSWORD-RULES",
+          "severity": "high",
+          "category": "Forms",
+          "title": "Password rules only appear after a failed submit",
+          "found_by": ["confused_user"],
+          "found_at_step": 4,
+          "likely_cause": "Rules are rendered inside the error branch of the submit handler.",
+          "impact": "Users fail the same rule twice and give up.",
+          "suggested_fix": "Show the rules under the field from the start and tick them off as the user types.",
+          "fix_code": "<ul className=\"hint\">\n  <li data-ok={hasLength}>At least 8 characters</li>\n  <li data-ok={hasNumber}>One number</li>\n</ul>"
+        },
+        {
+          "code": "SIGNUP-ERRORS-NOT-ANNOUNCED",
+          "severity": "critical",
+          "category": "Accessibility",
+          "title": "Validation errors are not announced to screen readers",
+          "found_by": ["keyboard_lowvision"],
+          "found_at_step": 4,
+          "likely_cause": "The error paragraph has no role=\"alert\" and is not linked with aria-describedby.",
+          "impact": "Screen reader users submit the form repeatedly without knowing what is wrong.",
+          "suggested_fix": "Use role=\"alert\" and point aria-describedby at the error id.",
+          "fix_code": "<p id=\"email-error\" role=\"alert\">{error}</p>\n<input aria-describedby=\"email-error\" />"
+        },
+        {
+          "code": "SIGNUP-DOUBLE-SUBMIT",
+          "severity": "medium",
+          "category": "Forms",
+          "title": "Double tapping 'Create account' creates two accounts",
+          "found_by": ["mobile_impatient"],
+          "found_at_step": 5,
+          "likely_cause": "The submit handler has no loading guard between tap and response.",
+          "impact": "Duplicate accounts and two welcome emails for one person.",
+          "suggested_fix": "Disable the button on first tap and keep it disabled until the request settles.",
+          "fix_code": "const [busy, setBusy] = useState(false);\n<button disabled={busy} onClick={submit}>Create account</button>"
+        },
+        {
+          "code": "SIGNUP-TERMS-SAME-TAB",
+          "severity": "low",
+          "category": "Copy",
+          "title": "Terms link opens in the same tab and loses the form",
+          "found_by": ["new_user"],
+          "found_at_step": 2,
+          "likely_cause": "Plain anchor without target or a modal.",
+          "impact": "The form is cleared when the user comes back.",
+          "suggested_fix": "Open the terms in a new tab or a modal, and keep the form state.",
+          "fix_code": "<a href=\"/terms\" target=\"_blank\" rel=\"noreferrer\">Terms</a>"
+        }
+      ],
+      "regression": {
+        "code": "SIGNUP-OTP-TIMEOUT",
+        "severity": "low",
+        "category": "Forms",
+        "title": "The verification code expires while the user is still typing",
+        "found_by": ["new_user"],
+        "found_at_step": 5,
+        "likely_cause": "The code TTL starts at send time and is only 60 seconds.",
+        "impact": "Slow typists have to request a second code.",
+        "suggested_fix": "Start the 5 minute TTL when the input is focused, and offer resend inline.",
+        "fix_code": "const TTL_SECONDS = 300;"
+      }
+    },
+    "onboarding": {
+      "id": "onboarding",
+      "label": "Onboarding",
+      "aliases": ["onboarding", "first run", "tour", "setup", "getting started"],
+      "expected_steps": 5,
+      "issues": [
+        {
+          "code": "ONB-NO-SKIP",
+          "severity": "medium",
+          "category": "Onboarding",
+          "title": "No way to skip the five-step product tour",
+          "found_by": ["mobile_impatient", "new_user"],
+          "found_at_step": 2,
+          "likely_cause": "The tour modal only renders Next and Back.",
+          "impact": "Experienced users bounce before reaching the app.",
+          "suggested_fix": "Add a 'Skip tour' text button to every step and remember the choice.",
+          "fix_code": "<button className=\"link\" onClick={skipTour}>Skip tour</button>"
+        },
+        {
+          "code": "ONB-FOCUS-TRAP",
+          "severity": "critical",
+          "category": "Accessibility",
+          "title": "Keyboard focus stays trapped inside the tour tooltip",
+          "found_by": ["keyboard_lowvision"],
+          "found_at_step": 4,
+          "likely_cause": "The tooltip attaches a keydown handler that blocks Escape.",
+          "impact": "Keyboard users cannot finish or exit onboarding.",
+          "suggested_fix": "Allow Escape to close the tour and return focus to the trigger.",
+          "fix_code": "if (e.key === 'Escape') { closeTour(); triggerRef.current?.focus(); }"
+        },
+        {
+          "code": "ONB-PROGRESS-UNCLEAR",
+          "severity": "medium",
+          "category": "Onboarding",
+          "title": "Progress dots do not show how many steps are left",
+          "found_by": ["confused_user"],
+          "found_at_step": 3,
+          "likely_cause": "Only the active dot is visible; the others are rendered at 20% opacity.",
+          "impact": "Users cannot tell whether onboarding takes one minute or ten.",
+          "suggested_fix": "Show 'Step 2 of 5' next to the dots.",
+          "fix_code": "<span className=\"tour-progress\">Step {step} of {total}</span>"
+        },
+        {
+          "code": "ONB-CONTRAST-LOW",
+          "severity": "high",
+          "category": "Accessibility",
+          "title": "Body text is 3.1:1 against the background",
+          "found_by": ["keyboard_lowvision"],
+          "found_at_step": 2,
+          "likely_cause": "The muted gray token is used for paragraphs, not just captions.",
+          "impact": "Low vision users cannot read the onboarding copy.",
+          "suggested_fix": "Use the 4.8:1 gray for body text and keep the muted token for captions only.",
+          "fix_code": "--text-body: #3f4756; /* 4.8:1 on #ffffff */"
+        },
+        {
+          "code": "ONB-JARGON",
+          "severity": "low",
+          "category": "Copy",
+          "title": "'Provision your workspace' is unclear to first-time users",
+          "found_by": ["confused_user", "new_user"],
+          "found_at_step": 3,
+          "likely_cause": "Internal engineering wording copied into the UI.",
+          "impact": "Users stop to look up a word instead of clicking.",
+          "suggested_fix": "Say 'Create your workspace' and add one line of what it means.",
+          "fix_code": "<h1>Create your workspace</h1>\n<p>This is where your projects will live. You can rename it later.</p>"
+        }
+      ],
+      "regression": {
+        "code": "ONB-TOOLTIP-OFFSCREEN",
+        "severity": "low",
+        "category": "Onboarding",
+        "title": "The tour tooltip opens off-screen at 200% zoom",
+        "found_by": ["keyboard_lowvision"],
+        "found_at_step": 3,
+        "likely_cause": "The tooltip is positioned with fixed top/left values instead of collision detection.",
+        "impact": "Zoomed users lose the step text.",
+        "suggested_fix": "Clamp the tooltip inside the viewport before painting.",
+        "fix_code": "const top = Math.min(anchor.top, window.innerHeight - tooltipHeight - 16);"
+      }
+    },
+    "search": {
+      "id": "search",
+      "label": "Search",
+      "aliases": ["search", "find", "filter", "browse"],
+      "expected_steps": 4,
+      "issues": [
+        {
+          "code": "SRCH-EMPTY-DEADEND",
+          "severity": "high",
+          "category": "Search",
+          "title": "Zero results page offers no next step",
+          "found_by": ["confused_user"],
+          "found_at_step": 4,
+          "likely_cause": "The empty state is a single sentence with no suggestions or filters reset.",
+          "impact": "Users assume the product has nothing and leave.",
+          "suggested_fix": "Add popular searches, a spelling hint, and a 'Clear filters' button.",
+          "fix_code": "{results.length === 0 && (\n  <div className=\"empty\">\n    <p>No matches for “{query}”.</p>\n    <button onClick={clearFilters}>Clear filters</button>\n  </div>\n)}"
+        },
+        {
+          "code": "SRCH-INPUT-NO-LABEL",
+          "severity": "high",
+          "category": "Accessibility",
+          "title": "Search input has no label, only a placeholder",
+          "found_by": ["keyboard_lowvision"],
+          "found_at_step": 1,
+          "likely_cause": "The input relies on the placeholder text and has no aria-label.",
+          "impact": "Screen readers announce only 'edit text'.",
+          "suggested_fix": "Add a real label, visually hidden if needed.",
+          "fix_code": "<label htmlFor=\"q\" className=\"sr-only\">Search products</label>\n<input id=\"q\" type=\"search\" />"
+        },
+        {
+          "code": "SRCH-FILTERS-SCROLL",
+          "severity": "medium",
+          "category": "Search",
+          "title": "Filters are only reachable by horizontal scroll on mobile",
+          "found_by": ["mobile_impatient"],
+          "found_at_step": 3,
+          "likely_cause": "The filter row is a single line with overflow-x: auto and no affordance.",
+          "impact": "Most mobile users never open a filter.",
+          "suggested_fix": "Put filters behind a 'Filters' button that opens a sheet, with a count badge.",
+          "fix_code": "<button onClick={openFilters}>Filters {activeCount ? `(${activeCount})` : ''}</button>"
+        },
+        {
+          "code": "SRCH-SLOW-SUGGEST",
+          "severity": "low",
+          "category": "Performance",
+          "title": "Search suggestions appear after 900ms",
+          "found_by": ["new_user"],
+          "found_at_step": 2,
+          "likely_cause": "No debounce and no cache on the suggestion call.",
+          "impact": "Typing feels broken and users finish the word themselves.",
+          "suggested_fix": "Debounce to 150ms and cache the last 20 queries.",
+          "fix_code": "const debounced = useDebounced(search, 150);"
+        }
+      ],
+      "regression": {
+        "code": "SRCH-RECENT-MISSING",
+        "severity": "low",
+        "category": "Search",
+        "title": "Recent searches disappeared after the empty state was redesigned",
+        "found_by": ["new_user"],
+        "found_at_step": 2,
+        "likely_cause": "The empty state rewrite dropped the recent searches block.",
+        "impact": "Repeat visitors retype the same query every time.",
+        "suggested_fix": "Render the last five queries above the suggestions.",
+        "fix_code": "{recent.length > 0 && <ul className=\"recent\">{recent.map(q => <li key={q}>{q}</li>)}</ul>}"
+      }
+    }
+  }
+}

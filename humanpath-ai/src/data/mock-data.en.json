@@ -1,0 +1,365 @@
+{
+  "user": {
+    "name": "Roaa Ahmed",
+    "initial": "R",
+    "plan": "Free Plan"
+  },
+  "dashboard": {
+    "stats": {
+      "totalProjects": 3,
+      "testsRun": 5,
+      "issuesFound": 12,
+      "avgScore": 92
+    },
+    "progress": 70,
+    "projects": [
+      {
+        "id": "p1",
+        "name": "Glamora",
+        "domain": "glamora.com",
+        "score": 92,
+        "lastTest": "Last test 2 days ago",
+        "art": "cart",
+        "icon": "cart"
+      },
+      {
+        "id": "p2",
+        "name": "Glory Scout",
+        "domain": "gloryscout.com",
+        "score": 85,
+        "lastTest": "Last test 5 days ago",
+        "art": "game",
+        "icon": "play"
+      },
+      {
+        "id": "p3",
+        "name": "Pump Monitoring",
+        "domain": "pump-monitoring.com",
+        "score": 78,
+        "lastTest": "Last test a week ago",
+        "art": "city",
+        "icon": "globe"
+      }
+    ],
+    "recentRuns": [
+      {
+        "id": "r1",
+        "domain": "example.com",
+        "date": "Dec 5, 2026 · 2:15 PM",
+        "status": "Completed"
+      },
+      {
+        "id": "r2",
+        "domain": "glamora.com",
+        "date": "Dec 3, 2026 · 11:30 AM",
+        "status": "Completed"
+      },
+      {
+        "id": "r3",
+        "domain": "gloryscout.com",
+        "date": "Nov 30, 2026 · 9:20 PM",
+        "status": "Completed"
+      }
+    ]
+  },
+  "personas": [
+    {
+      "id": "new_user",
+      "name": "First-time User",
+      "role": "First-time visitor",
+      "icon": "user",
+      "tone": "brand",
+      "task": "Looks for the sign-up button and tries to create an account",
+      "durationMs": 2400,
+      "startDelayMs": 200,
+      "issues": 1,
+      "steps": [
+        "Opens the homepage",
+        "Looks for the sign-up button",
+        "Starts filling the form",
+        "Confirms the account was created"
+      ]
+    },
+    {
+      "id": "confused_user",
+      "name": "Confused User",
+      "role": "Unsure what to do",
+      "icon": "help",
+      "tone": "warn",
+      "task": "Tries to reach the last step of checkout",
+      "durationMs": 2900,
+      "startDelayMs": 800,
+      "issues": 2,
+      "steps": [
+        "Opens a product page",
+        "Starts checkout",
+        "Gets lost between steps",
+        "Leaves without finishing"
+      ]
+    },
+    {
+      "id": "keyboard_lowvision",
+      "name": "Accessibility User",
+      "role": "Keyboard + low vision",
+      "icon": "eye",
+      "tone": "good",
+      "task": "Navigates with keyboard and a screen reader",
+      "durationMs": 3300,
+      "startDelayMs": 1400,
+      "issues": 2,
+      "steps": [
+        "Zooms to 200%",
+        "Tabs through the elements",
+        "Listens to image descriptions",
+        "Flags low contrast"
+      ]
+    },
+    {
+      "id": "mobile_impatient",
+      "name": "Impatient Mobile User",
+      "role": "Phone, in a hurry",
+      "icon": "target",
+      "tone": "violet",
+      "task": "Opens the site on a phone and wants to finish fast",
+      "durationMs": 2700,
+      "startDelayMs": 2000,
+      "issues": 3,
+      "steps": [
+        "Opens the site on mobile",
+        "Searches for the product quickly",
+        "Gets annoyed by extra steps",
+        "Leaves before finishing"
+      ]
+    }
+  ],
+  "liveSteps": [
+    {
+      "label": "Website loaded",
+      "hint": "10s ago"
+    },
+    {
+      "label": "Agents started",
+      "hint": "20s ago"
+    },
+    {
+      "label": "Analyzing results",
+      "hint": "In progress"
+    },
+    {
+      "label": "Generating report",
+      "hint": "Pending"
+    }
+  ],
+  "features": [
+    {
+      "icon": "target",
+      "title": "Real User Perspective",
+      "text": "We test like a real user, not just check that the code runs."
+    },
+    {
+      "icon": "users",
+      "title": "Multi-Agent Intelligence",
+      "text": "Every agent has a different persona and task, so issues surface from many angles."
+    },
+    {
+      "icon": "chart",
+      "title": "Actionable Insights",
+      "text": "A detailed report with the problem, its cause and the suggested fix."
+    },
+    {
+      "icon": "rocket",
+      "title": "Better UX",
+      "text": "Fix the issues and let users finish without getting lost."
+    }
+  ],
+  "howItWorks": {
+    "steps": [
+      {
+        "n": 1,
+        "title": "Add Your Website",
+        "text": "Enter the URL of the website you want to test."
+      },
+      {
+        "n": 2,
+        "title": "Set Your Goal",
+        "text": "Pick a task like sign up, buy, or a custom scenario."
+      },
+      {
+        "n": 3,
+        "title": "Let AI Agents Work",
+        "text": "Agents that think like real users interact with your site."
+      },
+      {
+        "n": 4,
+        "title": "Get Detailed Results",
+        "text": "A report with issues, severity and recommendations."
+      },
+      {
+        "n": 5,
+        "title": "Compare & Improve",
+        "text": "Fix the issues, re-run the test, and see the difference."
+      }
+    ],
+    "why": [
+      {
+        "icon": "users",
+        "text": "See the real user perspective"
+      },
+      {
+        "icon": "layers",
+        "text": "Powered by multiple agents"
+      },
+      {
+        "icon": "chart",
+        "text": "Get actionable insights"
+      },
+      {
+        "icon": "rocket",
+        "text": "Deliver a better UX"
+      }
+    ]
+  },
+  "extras": {
+    "insights": [
+      "Your site works well for most users, with a 72/100 UX score.",
+      "36% of tasks failed, mostly because of the sign-up button and navigation clarity.",
+      "Fixing the sign-up button and labels removes the two riskiest issues.",
+      "Three accessibility issues need work before launch."
+    ],
+    "comparison": {
+      "beforeDate": "Dec 5, 2026 · 2:15 PM",
+      "afterDate": "Dec 5, 2026 · 2:48 PM",
+      "whatChanged": [
+        "Sign Up is now visible in the top navigation",
+        "Error messages are in the right language and under the field",
+        "Text contrast raised to 5.4:1",
+        "A clear progress indicator in checkout",
+        "Load time dropped from 6.4s to 1.9s"
+      ],
+      "noteBefore": "",
+      "noteAfter": ""
+    },
+    "issues": {
+      "SIGNUP_HIDDEN": {
+        "where": "Homepage — top navigation",
+        "affectedPages": "Homepage",
+        "whyMatters": [
+          "Fewer new users",
+          "Slower business growth",
+          "Poor first-time experience"
+        ],
+        "reproduce": [
+          "Open Homepage on the site.",
+          "Go to Homepage — top navigation.",
+          "Try to do the same task as a regular user.",
+          "You'll hit the issue: Sign Up button is hard to find."
+        ]
+      },
+      "SIGNUP_ERRORS": {
+        "where": "Sign-up page — details step",
+        "affectedPages": "Sign-up page",
+        "whyMatters": [
+          "Incomplete sign-ups",
+          "Visible user frustration",
+          "Support gets the same question"
+        ],
+        "reproduce": [
+          "Open Sign-up page on the site.",
+          "Go to Sign-up page — details step.",
+          "Try to do the same task as a regular user.",
+          "You'll hit the issue: Sign-up form does not say what went wrong."
+        ]
+      },
+      "CART_LABEL": {
+        "where": "All pages — top bar",
+        "affectedPages": "All pages",
+        "whyMatters": [
+          "Accessibility standard violation",
+          "Harder navigation",
+          "Unequal experience"
+        ],
+        "reproduce": [
+          "Open All pages on the site.",
+          "Go to All pages — top bar.",
+          "Try to do the same task as a regular user.",
+          "You'll hit the issue: Cart icon has no readable label."
+        ]
+      },
+      "LOW_CONTRAST": {
+        "where": "All pages — description text",
+        "affectedPages": "All pages",
+        "whyMatters": [
+          "Hard to read",
+          "Accessibility problem",
+          "Eye strain over time"
+        ],
+        "reproduce": [
+          "Open All pages on the site.",
+          "Go to All pages — description text.",
+          "Try to do the same task as a regular user.",
+          "You'll hit the issue: Grey body text has low contrast (2.1:1)."
+        ]
+      },
+      "CHECKOUT_STEPS": {
+        "where": "Checkout page",
+        "affectedPages": "Checkout page",
+        "whyMatters": [
+          "Higher cart abandonment",
+          "Longer time to complete",
+          "Encourages drop-off"
+        ],
+        "reproduce": [
+          "Open Checkout page on the site.",
+          "Go to Checkout page.",
+          "Try to do the same task as a regular user.",
+          "You'll hit the issue: Checkout has 5 steps with no progress indicator."
+        ]
+      },
+      "CONFUSING_CATEGORIES": {
+        "where": "Products page — menu",
+        "affectedPages": "Products page",
+        "whyMatters": [
+          "Slower search",
+          "Wrong selections",
+          "Confusing browsing"
+        ],
+        "reproduce": [
+          "Open Products page on the site.",
+          "Go to Products page — menu.",
+          "Try to do the same task as a regular user.",
+          "You'll hit the issue: Categories menu is confusing."
+        ]
+      },
+      "NO_SUPPORT": {
+        "where": "Product page — bottom",
+        "affectedPages": "Product page",
+        "whyMatters": [
+          "Lost orders",
+          "Less trust in the store",
+          "More pressure on email"
+        ],
+        "reproduce": [
+          "Open Product page on the site.",
+          "Go to Product page — bottom.",
+          "Try to do the same task as a regular user.",
+          "You'll hit the issue: No quick way to reach support before buying."
+        ]
+      },
+      "SLOW_LOAD": {
+        "where": "Homepage — hero images",
+        "affectedPages": "Homepage",
+        "whyMatters": [
+          "Fast drop-off",
+          "Poor mobile experience",
+          "Lower search ranking"
+        ],
+        "reproduce": [
+          "Open Homepage on the site.",
+          "Go to Homepage — hero images.",
+          "Try to do the same task as a regular user.",
+          "You'll hit the issue: Page takes 6.4 seconds to load on 3G."
+        ]
+      }
+    }
+  }
+}

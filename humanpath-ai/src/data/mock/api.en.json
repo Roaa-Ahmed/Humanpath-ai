@@ -1,0 +1,244 @@
+{
+  "run": {
+    "run_id": "run_1042",
+    "run_number": 12,
+    "status": "completed",
+    "url": "https://example.com",
+    "goal": "signup",
+    "scenario_id": "scenario_signup",
+    "personas": [
+      "new_user",
+      "confused_user",
+      "keyboard_lowvision",
+      "mobile_impatient"
+    ],
+    "started_at": "2026-12-05T14:15:00+02:00",
+    "duration_seconds": 168
+  },
+  "summary": {
+    "ux_score": 72,
+    "ux_score_delta": 8,
+    "tasks_completed": 16,
+    "tasks_total": 25,
+    "issues_total": 8,
+    "issues_critical": 2,
+    "avg_steps": 4.6,
+    "expected_steps": 3.1,
+    "score_by_persona": {
+      "new_user": 58,
+      "confused_user": 61,
+      "keyboard_lowvision": 74,
+      "mobile_impatient": 66
+    },
+    "issues_by_severity": {
+      "critical": 2,
+      "high": 3,
+      "medium": 3,
+      "low": 0
+    }
+  },
+  "agents": [
+    {
+      "id": "agent_1",
+      "persona": "new_user",
+      "status": "completed",
+      "current_step": 4,
+      "current_action": "Confirms the account was created",
+      "progress": 100
+    },
+    {
+      "id": "agent_2",
+      "persona": "confused_user",
+      "status": "completed",
+      "current_step": 4,
+      "current_action": "Leaves without finishing",
+      "progress": 100
+    },
+    {
+      "id": "agent_3",
+      "persona": "keyboard_lowvision",
+      "status": "completed",
+      "current_step": 4,
+      "current_action": "Flags low contrast",
+      "progress": 100
+    },
+    {
+      "id": "agent_4",
+      "persona": "mobile_impatient",
+      "status": "completed",
+      "current_step": 4,
+      "current_action": "Waits for the page to load",
+      "progress": 100
+    }
+  ],
+  "issues": [
+    {
+      "id": "iss_001",
+      "code": "SIGNUP_HIDDEN",
+      "severity": "critical",
+      "category": "usability",
+      "title": "Sign Up button is hard to find",
+      "found_by": [
+        "new_user"
+      ],
+      "found_at_step": 2,
+      "likely_cause": "Users land on the homepage and cannot find the sign-up button, because on mobile it lives inside the side menu.",
+      "impact": "This issue reduces sign-ups and hurts growth and marketing.",
+      "suggested_fix": "Use a contrasting colour for the button\nPlace it in the top navigation bar\nAdd a clear label that says \"Sign Up\"",
+      "fix_code": "<a class=\"btn btn-primary\" href=\"/signup\">Create account</a>",
+      "screenshot_url": null
+    },
+    {
+      "id": "iss_002",
+      "code": "SIGNUP_ERRORS",
+      "severity": "critical",
+      "category": "functional",
+      "title": "Sign-up form does not say what went wrong",
+      "found_by": [
+        "confused_user"
+      ],
+      "found_at_step": 3,
+      "likely_cause": "When a field is empty or the email is invalid, the error message appears off-screen and in the wrong language.",
+      "impact": "Users keep pressing submit without knowing why, and most abandon the form.",
+      "suggested_fix": "Show the message under the field itself\nOutline the wrong field in red\nFocus the first invalid field automatically",
+      "fix_code": "<input id=\"email\" aria-describedby=\"email-error\" aria-invalid=\"true\" />\n<p id=\"email-error\" class=\"field-error\">Enter a valid email</p>",
+      "screenshot_url": null
+    },
+    {
+      "id": "iss_003",
+      "code": "CART_LABEL",
+      "severity": "high",
+      "category": "accessibility",
+      "title": "Cart icon has no readable label",
+      "found_by": [
+        "keyboard_lowvision"
+      ],
+      "found_at_step": 3,
+      "likely_cause": "The cart icon has no accessible text, so a screen reader just says \"button\".",
+      "impact": "Screen reader users cannot tell what the button does before activating it.",
+      "suggested_fix": "Add aria-label=\"Shopping cart\"\nExpose the item count as text\nRepeat the label in the side menu",
+      "fix_code": "<a class=\"cart\" href=\"/cart\" aria-label=\"Cart (2 items)\">\n  <svg aria-hidden=\"true\">...</svg>\n</a>",
+      "screenshot_url": null
+    },
+    {
+      "id": "iss_004",
+      "code": "LOW_CONTRAST",
+      "severity": "high",
+      "category": "accessibility",
+      "title": "Grey body text has low contrast (2.1:1)",
+      "found_by": [
+        "keyboard_lowvision"
+      ],
+      "found_at_step": 2,
+      "likely_cause": "The grey text under headings is unreadable on the light background; 4.5:1 is the minimum.",
+      "impact": "The text disappears when zoomed, or on older screens.",
+      "suggested_fix": "Darken the text to #3A3F4B\nAudit every grey text on light backgrounds\nCheck contrast with a measuring tool",
+      "fix_code": ".muted { color: #4b5563; } /* 2.1:1 -> 5.4:1 */",
+      "screenshot_url": null
+    },
+    {
+      "id": "iss_005",
+      "code": "CHECKOUT_STEPS",
+      "severity": "high",
+      "category": "usability",
+      "title": "Checkout has 5 steps with no progress indicator",
+      "found_by": [
+        "confused_user"
+      ],
+      "found_at_step": 4,
+      "likely_cause": "Users do not know which step they are on or how many are left, and drop out at step three.",
+      "impact": "Abandoned carts and fewer completed orders.",
+      "suggested_fix": "Add a progress bar above the form (step 3 of 5)\nAllow going back without losing data\nReduce the flow to 3 steps",
+      "fix_code": "<ol class=\"steps\" aria-label=\"Checkout progress\">\n  <li aria-current=\"step\">Shipping</li>\n  <li>Payment</li>\n</ol>",
+      "screenshot_url": null
+    },
+    {
+      "id": "iss_006",
+      "code": "CONFUSING_CATEGORIES",
+      "severity": "medium",
+      "category": "usability",
+      "title": "Categories menu is confusing",
+      "found_by": [
+        "mobile_impatient"
+      ],
+      "found_at_step": 4,
+      "likely_cause": "The categories menu opens on similar items with no descriptions, so users cannot decide.",
+      "impact": "Users spend longer searching and reach the wrong product.",
+      "suggested_fix": "Group categories into sets\nAdd a short description per category\nHighlight the open category",
+      "fix_code": "<nav aria-label=\"Categories\">\n  <a href=\"/c/phones\">Phones</a>\n  <a href=\"/c/laptops\">Laptops</a>\n</nav>",
+      "screenshot_url": null
+    },
+    {
+      "id": "iss_007",
+      "code": "NO_SUPPORT",
+      "severity": "medium",
+      "category": "usability",
+      "title": "No quick way to reach support before buying",
+      "found_by": [
+        "mobile_impatient"
+      ],
+      "found_at_step": 3,
+      "likely_cause": "Only an email in the footer; a user with an urgent question simply leaves.",
+      "impact": "Pre-purchase questions go unanswered and orders are lost.",
+      "suggested_fix": "Add a sticky WhatsApp or chat button\nShow the expected reply time\nLink support from the product page",
+      "fix_code": "<a class=\"support-link\" href=\"/support\">Need help? Chat with us</a>",
+      "screenshot_url": null
+    },
+    {
+      "id": "iss_008",
+      "code": "SLOW_LOAD",
+      "severity": "medium",
+      "category": "performance",
+      "title": "Page takes 6.4 seconds to load on 3G",
+      "found_by": [
+        "mobile_impatient"
+      ],
+      "found_at_step": 2,
+      "likely_cause": "Hero images load at full size before anything appears on screen.",
+      "impact": "More than half of mobile users leave before the page opens.",
+      "suggested_fix": "Serve WebP images sized for mobile\nLazy-load images below the fold\nCompress images under 200 KB",
+      "fix_code": "<img src=\"hero.webp\" width=\"1200\" height=\"600\" loading=\"lazy\" fetchpriority=\"high\" />",
+      "screenshot_url": null
+    }
+  ],
+  "compare": {
+    "base": {
+      "run_id": "run_1039",
+      "ux_score": 72,
+      "issues_total": 8,
+      "tasks_completed": 16
+    },
+    "target": {
+      "run_id": "run_1042",
+      "ux_score": 92,
+      "issues_total": 5,
+      "tasks_completed": 24
+    },
+    "delta": {
+      "ux_score": 20,
+      "issues_total": -3,
+      "avg_steps": -1.2
+    },
+    "issues": {
+      "fixed": [
+        "SIGNUP_HIDDEN",
+        "SIGNUP_ERRORS",
+        "LOW_CONTRAST"
+      ],
+      "remaining": [
+        "CART_LABEL",
+        "CHECKOUT_STEPS",
+        "CONFUSING_CATEGORIES",
+        "NO_SUPPORT",
+        "SLOW_LOAD"
+      ],
+      "new": []
+    },
+    "persona_delta": {
+      "new_user": 14,
+      "confused_user": 18,
+      "keyboard_lowvision": 9,
+      "mobile_impatient": 21
+    }
+  }
+}

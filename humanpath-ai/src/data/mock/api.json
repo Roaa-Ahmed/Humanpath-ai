@@ -1,0 +1,244 @@
+{
+  "run": {
+    "run_id": "run_1042",
+    "run_number": 12,
+    "status": "completed",
+    "url": "https://example.com",
+    "goal": "signup",
+    "scenario_id": "scenario_signup",
+    "personas": [
+      "new_user",
+      "confused_user",
+      "keyboard_lowvision",
+      "mobile_impatient"
+    ],
+    "started_at": "2026-12-05T14:15:00+02:00",
+    "duration_seconds": 168
+  },
+  "summary": {
+    "ux_score": 72,
+    "ux_score_delta": 8,
+    "tasks_completed": 16,
+    "tasks_total": 25,
+    "issues_total": 8,
+    "issues_critical": 2,
+    "avg_steps": 4.6,
+    "expected_steps": 3.1,
+    "score_by_persona": {
+      "new_user": 58,
+      "confused_user": 61,
+      "keyboard_lowvision": 74,
+      "mobile_impatient": 66
+    },
+    "issues_by_severity": {
+      "critical": 2,
+      "high": 3,
+      "medium": 3,
+      "low": 0
+    }
+  },
+  "agents": [
+    {
+      "id": "agent_1",
+      "persona": "new_user",
+      "status": "completed",
+      "current_step": 4,
+      "current_action": "بيتأكد إن الحساب اتعمل",
+      "progress": 100
+    },
+    {
+      "id": "agent_2",
+      "persona": "confused_user",
+      "status": "completed",
+      "current_step": 4,
+      "current_action": "بيخرج من غير ما يكمّل",
+      "progress": 100
+    },
+    {
+      "id": "agent_3",
+      "persona": "keyboard_lowvision",
+      "status": "completed",
+      "current_step": 4,
+      "current_action": "بيرصد تباين ضعيف",
+      "progress": 100
+    },
+    {
+      "id": "agent_4",
+      "persona": "mobile_impatient",
+      "status": "completed",
+      "current_step": 4,
+      "current_action": "بيستنى التحميل",
+      "progress": 100
+    }
+  ],
+  "issues": [
+    {
+      "id": "iss_001",
+      "code": "SIGNUP_HIDDEN",
+      "severity": "critical",
+      "category": "usability",
+      "title": "زرار إنشاء الحساب مش واضح في الصفحة الرئيسية",
+      "found_by": [
+        "new_user"
+      ],
+      "found_at_step": 2,
+      "likely_cause": "المستخدم بيدخل الصفحة الرئيسية ومش بيلاقي زرار التسجيل، لأن مكانه في القائمة الجانبية على الموبايل.",
+      "impact": "المشكلة دي بتقلل عدد اللي بيعملوا حساب، وبتأثر على النمو والتسويق.",
+      "suggested_fix": "استخدام لون متباين للزرار\nحطه في شريط التنقل العلوي\nإضافة ليبل واضح مكتوب عليه \"إنشاء حساب\"",
+      "fix_code": "<a class=\"btn btn-primary\" href=\"/signup\">Create account</a>",
+      "screenshot_url": null
+    },
+    {
+      "id": "iss_002",
+      "code": "SIGNUP_ERRORS",
+      "severity": "critical",
+      "category": "functional",
+      "title": "فورم التسجيل مش بيقول إيه الغلط",
+      "found_by": [
+        "confused_user"
+      ],
+      "found_at_step": 3,
+      "likely_cause": "لما المستخدم بيسيب حقل فاضي أو يكتب إيميل غلط، رسالة الخطأ بتظهر بره الشاشة وبالإنجليزي.",
+      "impact": "المستخدم بيفضل يضغط إرسال من غير ما يعرف السبب، وأغلبهم بيسيبوا التسجيل.",
+      "suggested_fix": "رسالة عربية تحت الحقل نفسه\nإطار أحمر على الحقل الغلط\nتركيز تلقائي على أول حقل فيه مشكلة",
+      "fix_code": "<input id=\"email\" aria-describedby=\"email-error\" aria-invalid=\"true\" />\n<p id=\"email-error\" class=\"field-error\">Enter a valid email</p>",
+      "screenshot_url": null
+    },
+    {
+      "id": "iss_003",
+      "code": "CART_LABEL",
+      "severity": "high",
+      "category": "accessibility",
+      "title": "أيقونة السلة من غير ليبل مقروء",
+      "found_by": [
+        "keyboard_lowvision"
+      ],
+      "found_at_step": 3,
+      "likely_cause": "أيقونة السلة مش معاها نص بديل، فقارئ الشاشة بيقول \"زر\" وبس.",
+      "impact": "مستخدم قارئ الشاشة مش عارف وظيفة الزرار قبل ما يضغط عليه.",
+      "suggested_fix": "إضافة aria-label=\"سلة المشتريات\"\nإظهار عدد المنتجات كنص\nتكرار الليبل في القائمة الجانبية",
+      "fix_code": "<a class=\"cart\" href=\"/cart\" aria-label=\"Cart (2 items)\">\n  <svg aria-hidden=\"true\">...</svg>\n</a>",
+      "screenshot_url": null
+    },
+    {
+      "id": "iss_004",
+      "code": "LOW_CONTRAST",
+      "severity": "high",
+      "category": "accessibility",
+      "title": "تباين النصوص الرمادية ضعيف (2.1:1)",
+      "found_by": [
+        "keyboard_lowvision"
+      ],
+      "found_at_step": 2,
+      "likely_cause": "النص الرمادي تحت العناوين مش مقروء على الخلفية الفاتحة، والمطلوب 4.5:1 على الأقل.",
+      "impact": "النص بيختفي خالص مع التكبير أو على شاشات قديمة.",
+      "suggested_fix": "تغميق لون النص لـ #3A3F4B\nمراجعة كل النصوص الرمادية\nاختبار التباين بأداة قياس",
+      "fix_code": ".muted { color: #4b5563; } /* 2.1:1 -> 5.4:1 */",
+      "screenshot_url": null
+    },
+    {
+      "id": "iss_005",
+      "code": "CHECKOUT_STEPS",
+      "severity": "high",
+      "category": "usability",
+      "title": "خطوات إتمام الطلب 5 من غير مؤشر تقدّم",
+      "found_by": [
+        "confused_user"
+      ],
+      "found_at_step": 4,
+      "likely_cause": "المستخدم مش عارف هو في أنهي خطوة ولا فاضل كام، وبينسحب في الخطوة التالتة.",
+      "impact": "سلة متروكة وخسارة في الطلبات اللي بتكتمل.",
+      "suggested_fix": "شريط تقدّم فوق الفورم (خطوة 3 من 5)\nزرار رجوع من غير ما البيانات تتمسح\nتقليل الخطوات لـ 3",
+      "fix_code": "<ol class=\"steps\" aria-label=\"Checkout progress\">\n  <li aria-current=\"step\">Shipping</li>\n  <li>Payment</li>\n</ol>",
+      "screenshot_url": null
+    },
+    {
+      "id": "iss_006",
+      "code": "CONFUSING_CATEGORIES",
+      "severity": "medium",
+      "category": "usability",
+      "title": "قائمة التصنيفات مش واضحة",
+      "found_by": [
+        "mobile_impatient"
+      ],
+      "found_at_step": 4,
+      "likely_cause": "قائمة التصنيفات بتفتح على عناصر متشابهة من غير وصف، والمستخدم مش عارف يختار إيه.",
+      "impact": "المستخدم بيقضي وقت أطول في البحث وبيوصل للمنتج الغلط.",
+      "suggested_fix": "تجميع التصنيفات في مجموعات\nإضافة وصف قصير لكل تصنيف\nتمييز التصنيف المفتوح",
+      "fix_code": "<nav aria-label=\"Categories\">\n  <a href=\"/c/phones\">Phones</a>\n  <a href=\"/c/laptops\">Laptops</a>\n</nav>",
+      "screenshot_url": null
+    },
+    {
+      "id": "iss_007",
+      "code": "NO_SUPPORT",
+      "severity": "medium",
+      "category": "usability",
+      "title": "مفيش وسيلة تواصل سريعة قبل الشراء",
+      "found_by": [
+        "mobile_impatient"
+      ],
+      "found_at_step": 3,
+      "likely_cause": "الموجود إيميل بس في الفوتر، والمستخدم اللي عنده سؤال مستعجل بيسيب الموقع.",
+      "impact": "أسئلة قبل الشراء من غير إجابة بتضيع طلبات.",
+      "suggested_fix": "زرار واتساب أو شات ثابت\nكتابة وقت الرد المتوقع\nرابط الدعم في صفحة المنتج",
+      "fix_code": "<a class=\"support-link\" href=\"/support\">Need help? Chat with us</a>",
+      "screenshot_url": null
+    },
+    {
+      "id": "iss_008",
+      "code": "SLOW_LOAD",
+      "severity": "medium",
+      "category": "performance",
+      "title": "وقت التحميل 6.4 ثانية على شبكة 3G",
+      "found_by": [
+        "mobile_impatient"
+      ],
+      "found_at_step": 2,
+      "likely_cause": "صور الهيرو بتتحمّل بحجمها الكامل قبل ما أي حاجة تظهر على الشاشة.",
+      "impact": "أكتر من نص المستخدمين على الموبايل بيسيبوا الصفحة قبل ما تفتح.",
+      "suggested_fix": "صور WebP بمقاس الموبايل\nتحميل متأخر للصور تحت الشاشة\nضغط الصور لأقل من 200 كيلوبايت",
+      "fix_code": "<img src=\"hero.webp\" width=\"1200\" height=\"600\" loading=\"lazy\" fetchpriority=\"high\" />",
+      "screenshot_url": null
+    }
+  ],
+  "compare": {
+    "base": {
+      "run_id": "run_1039",
+      "ux_score": 72,
+      "issues_total": 8,
+      "tasks_completed": 16
+    },
+    "target": {
+      "run_id": "run_1042",
+      "ux_score": 92,
+      "issues_total": 5,
+      "tasks_completed": 24
+    },
+    "delta": {
+      "ux_score": 20,
+      "issues_total": -3,
+      "avg_steps": -1.2
+    },
+    "issues": {
+      "fixed": [
+        "SIGNUP_HIDDEN",
+        "SIGNUP_ERRORS",
+        "LOW_CONTRAST"
+      ],
+      "remaining": [
+        "CART_LABEL",
+        "CHECKOUT_STEPS",
+        "CONFUSING_CATEGORIES",
+        "NO_SUPPORT",
+        "SLOW_LOAD"
+      ],
+      "new": []
+    },
+    "persona_delta": {
+      "new_user": 14,
+      "confused_user": 18,
+      "keyboard_lowvision": 9,
+      "mobile_impatient": 21
+    }
+  }
+}

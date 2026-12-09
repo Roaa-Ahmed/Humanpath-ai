@@ -98,6 +98,7 @@ def health() -> dict:
         "runs": len(engine.runs),
         "engine": "browser" if engine.browser_enabled else "simulation",
         "engine_note": engine.browser_error,
+        "ai": engine.ai.status() if getattr(engine, "ai", None) else {"ai": "off"},
         "uptime_seconds": round(time.time() - STARTED_AT, 1),
     }
 

@@ -15,10 +15,17 @@ from typing import Optional
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import Response, StreamingResponse
+from fastapi.responses import FileResponse, Response, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .engine import Engine
+
+try:  # only present when the browser package imports (i.e. Playwright is installed)
+    from .browser import UnsafeTarget
+except ImportError:  # pragma: no cover
+    class UnsafeTarget(ValueError):  # type: ignore[no-redef]
+        pass
 
 STARTED_AT = time.time()
 engine = Engine()
@@ -44,6 +51,12 @@ app.add_middleware(
 )
 
 
+# Real screenshots taken by the browser engine: /static/runs/<run_id>/<file>.jpg
+_runs_dir = engine.runs_dir
+_runs_dir.mkdir(parents=True, exist_ok=True)
+app.mount("/static/runs", StaticFiles(directory=str(_runs_dir)), name="run-shots")
+
+
 class RunCreate(BaseModel):
     url: str = Field(..., examples=["https://acme-store.com"])
     goal: str = Field("checkout", examples=["Checkout"])
@@ -56,6 +69,14 @@ class RunCreate(BaseModel):
 
 def _base(request: Request) -> str:
     return str(request.base_url).rstrip("/")
+
+
+async def _check_target(url: str) -> None:
+    """Refuse URLs on the internal network (see browser/security.py)."""
+    try:
+        await engine.check_target(url)
+    except UnsafeTarget as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 def _get_run(run_id: str) -> dict:
@@ -75,6 +96,8 @@ def health() -> dict:
         "service": "humanpath-ai-backend",
         "version": app.version,
         "runs": len(engine.runs),
+        "engine": "browser" if engine.browser_enabled else "simulation",
+        "engine_note": engine.browser_error,
         "uptime_seconds": round(time.time() - STARTED_AT, 1),
     }
 
@@ -98,6 +121,7 @@ def root() -> dict:
             "GET /api/runs/{id}/issues",
             "GET /api/runs/{id}/report",
             "GET /api/runs/{id}/events (SSE)",
+            "GET /api/runs/{id}/trace/{persona}",
             "POST /api/runs/{id}/retest",
             "GET /api/compare?base=&target=",
             "GET /api/personas",
@@ -122,6 +146,7 @@ def personas() -> dict:
 
 @app.post("/api/runs", status_code=201, tags=["runs"])
 async def create_run(payload: RunCreate, request: Request) -> dict:
+    await _check_target(payload.url)
     run = engine.create_run(payload)
     run["_base"] = _base(request)
     engine.start(run)
@@ -164,9 +189,22 @@ def get_report(run_id: str, request: Request) -> dict:
     return engine.public_report(_get_run(run_id), _base(request))
 
 
+@app.get("/api/runs/{run_id}/trace/{persona}", tags=["runs"])
+def get_trace(run_id: str, persona: str) -> Response:
+    """Raw step-by-step log of one agent (steps, findings, console errors). Real-browser runs only."""
+    run = _get_run(run_id)
+    if persona not in run["personas"]:
+        raise HTTPException(status_code=404, detail=f"Persona {persona} is not part of this run")
+    path = engine.runs_dir / run_id / f"trace-{persona}.json"
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="No trace for this run (simulated runs do not record one)")
+    return FileResponse(path, media_type="application/json")
+
+
 @app.post("/api/runs/{run_id}/retest", status_code=201, tags=["runs"])
 async def retest(run_id: str, request: Request) -> dict:
     old = _get_run(run_id)
+    await _check_target(old["url"])
     payload = RunCreate(
         url=old["url"],
         goal=old["goal"],
@@ -251,6 +289,10 @@ async def run_events(run_id: str, request: Request) -> StreamingResponse:
 def _find_issue(code: str) -> Optional[dict]:
     for goal in engine.seed["goals"].values():
         for issue in goal["issues"] + ([goal["regression"]] if goal.get("regression") else []):
+            if issue["code"] == code:
+                return issue
+    for rid in reversed(engine.order):  # issues found by the real browser
+        for issue in engine.runs[rid]["issues"]:
             if issue["code"] == code:
                 return issue
     return None

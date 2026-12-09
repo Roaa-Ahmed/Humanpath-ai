@@ -8,10 +8,14 @@ and publishes events that the SSE endpoint streams to the front-end.
 import asyncio
 import copy
 import json
+import logging
+import os
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
+
+log = logging.getLogger("humanpath.engine")
 
 SEED_PATH = Path(__file__).resolve().parent.parent / "data" / "seed.json"
 
@@ -20,6 +24,7 @@ TOTAL_TICKS = 24             # 24 * 0.85 ~= 20s of streaming per run
 
 SEVERITY_WEIGHT = {"critical": 14, "high": 8, "medium": 4, "low": 1}
 SEVERITY_ORDER = ["critical", "high", "medium", "low"]
+FAILED_TASK_PENALTY = 12     # UX-score points lost for every persona that could not finish its task
 
 
 def now_iso() -> str:
@@ -50,6 +55,37 @@ class Engine:
         self.order: list[str] = []
         self.subscribers: dict[str, list[asyncio.Queue]] = {}
         self._counter = 0
+        # HUMANPATH_ENGINE: "auto" (default: real browser when Playwright is installed, otherwise the
+        # simulation), "browser" (fail loudly without Playwright) or "mock" (always simulate).
+        self.mode = os.getenv("HUMANPATH_ENGINE", "auto").strip().lower()
+        self.runner = None
+        self.browser_error: Optional[str] = None
+        if self.mode in ("auto", "browser"):
+            try:
+                from .browser import BrowserRunner
+                self.runner = BrowserRunner()
+            except ImportError as exc:
+                self.browser_error = f"playwright is not installed ({exc})"
+                log.warning("Real-browser engine disabled: %s", self.browser_error)
+                if self.mode == "browser":
+                    raise
+
+    @property
+    def browser_enabled(self) -> bool:
+        return self.runner is not None
+
+    @property
+    def runs_dir(self) -> Path:
+        if self.runner is not None:
+            return self.runner.cfg.runs_dir
+        return Path(os.getenv("HUMANPATH_RUNS_DIR", str(SEED_PATH.parent / "runs")))
+
+    async def check_target(self, url: str) -> str:
+        """Reject URLs the browser must never open (internal network, non-http). Raises UnsafeTarget."""
+        if not self.browser_enabled:
+            return url
+        from .browser import validate_target
+        return await validate_target(url, self.runner.cfg.allow_private_hosts)
 
     # ------------------------------------------------------------------ setup
 
@@ -72,11 +108,12 @@ class Engine:
         parent_id = getattr(payload, "parent_run_id", None)
         parent = self.runs.get(parent_id) if parent_id else None
 
-        issues = self._select_issues(goal, personas, parent)
+        issues = [] if self.browser_enabled else self._select_issues(goal, personas, parent)
         run = {
             "id": run_id,
             "run_number": self._counter,
             "status": "running",
+            "engine": "browser" if self.browser_enabled else "simulation",
             "url": (getattr(payload, "url", "") or "https://example.com").strip(),
             "goal": goal["id"],
             "goal_label": goal["label"],
@@ -142,21 +179,77 @@ class Engine:
     # -------------------------------------------------------------- simulation
 
     def start(self, run: dict) -> asyncio.Task:
+        if self.browser_enabled:
+            return asyncio.create_task(self._run_browser(run))
         return asyncio.create_task(self._simulate(run))
 
-    async def _simulate(self, run: dict) -> None:
+    # ------------------------------------------------------------ real browser
+
+    def _publisher(self, run: dict):
+        """publish() for the runner: makes screenshot paths absolute like the simulation does."""
+        def pub(event_type: str, data: dict) -> None:
+            base = run.get("_base", "")
+            if event_type == "issue_found":
+                data = {**data, "issue": self.public_issue(data["issue"], base)}
+            elif event_type == "step" and base and str(data.get("screenshot_url", "")).startswith("/"):
+                data = {**data, "screenshot_url": base.rstrip("/") + data["screenshot_url"]}
+            self.publish(run, event_type, data)
+        return pub
+
+    async def _run_browser(self, run: dict) -> None:
+        labels = {p["id"]: p["label"] for p in self.seed["personas"]}
+        self.publish(run, "run_status", {
+            "run_id": run["id"], "run_number": run["run_number"], "status": "running", "url": run["url"],
+            "goal": run["goal"], "personas": run["personas"], "started_at": run["created_at"], "engine": "browser",
+        })
+        try:
+            facts = await self.runner.run(run, self._publisher(run), labels)
+        except Exception as exc:
+            from .browser import BrowserUnavailable
+            if isinstance(exc, BrowserUnavailable):
+                # The machine cannot run Chromium: show the demo simulation, and say so clearly.
+                log.warning("Browser unavailable, falling back to simulation: %s", exc)
+                run["engine"], run["engine_note"] = "simulation", str(exc)
+                parent = self.runs.get(run.get("parent_run_id") or "")
+                run["issues"] = self._select_issues(resolve_goal(self.seed, run["goal"]), run["personas"], parent)
+                for agent in run["agents"]:
+                    agent.update(status="queued", current_step=0, current_action="Waiting to start", progress=0)
+                await self._simulate(run, announce=False)
+                return
+            log.exception("Run %s failed", run["id"])
+            run["status"], run["error"] = "failed", f"{type(exc).__name__}: {exc}"[:300]
+            facts = {"tasks_completed": 0, "tasks_total": len(run["agents"]), "avg_steps": 0.0,
+                     "failed_personas": set(run["personas"]), "max_steps": 1}
+
+        for agent in run["agents"]:
+            agent["status"], agent["progress"] = "completed", 100
+            agent["current_action"] = "Session finished"
+            self.publish(run, "agent_update", dict(agent))
+        run["completed_at"] = now_iso()
+        if run["status"] != "failed":
+            run["status"] = "completed"
+        run["summary"] = self.build_summary(run, facts["tasks_completed"], facts["tasks_total"], facts["max_steps"],
+                                            avg_steps=facts["avg_steps"], failed=facts["failed_personas"])
+        done = {"run_id": run["id"], "status": run["status"], "completed_at": run["completed_at"]}
+        if run.get("error"):
+            done["error"] = run["error"]
+        self.publish(run, "run_status", done)
+        self.publish(run, "run_completed", {"run_id": run["id"], "summary": run["summary"]})
+
+    async def _simulate(self, run: dict, announce: bool = True) -> None:
         agents = run["agents"]
         total_steps = max(len(self.persona(a["persona"])["steps"]) for a in agents)
 
-        self.publish(run, "run_status", {
-            "run_id": run["id"],
-            "run_number": run["run_number"],
-            "status": "running",
-            "url": run["url"],
-            "goal": run["goal"],
-            "personas": run["personas"],
-            "started_at": run["created_at"],
-        })
+        if announce:
+            self.publish(run, "run_status", {
+                "run_id": run["id"],
+                "run_number": run["run_number"],
+                "status": "running",
+                "url": run["url"],
+                "goal": run["goal"],
+                "personas": run["personas"],
+                "started_at": run["created_at"],
+            })
 
         # each issue is "found" at a tick inside the run, spread out so the feed moves
         issue_slots = self._issue_schedule(run)
@@ -238,9 +331,13 @@ class Engine:
 
     # ----------------------------------------------------------------- summary
 
-    def build_summary(self, run: dict, tasks_completed: int, tasks_total: int, total_steps: int) -> dict:
+    def build_summary(self, run: dict, tasks_completed: int, tasks_total: int, total_steps: int,
+                      avg_steps: Optional[float] = None, failed: Optional[set] = None) -> dict:
+        """``avg_steps`` and ``failed`` are only passed by the real-browser engine (measured, not estimated)."""
         issues = run["issues"]
-        score = max(25, min(97, 100 - sum(SEVERITY_WEIGHT[i["severity"]] for i in issues)))
+        real = failed is not None
+        penalty = FAILED_TASK_PENALTY * len(failed or ())
+        score = max(5 if real else 25, min(97, 100 - sum(SEVERITY_WEIGHT[i["severity"]] for i in issues) - penalty))
 
         previous = self._previous_completed(run)
         delta = score - previous["summary"]["ux_score"] if previous and previous.get("summary") else 0
@@ -252,10 +349,12 @@ class Engine:
         score_by_persona = {}
         for persona in run["personas"]:
             own = [i for i in issues if persona in i["found_by"]]
-            score_by_persona[persona] = max(30, min(98, 100 - sum(SEVERITY_WEIGHT[i["severity"]] for i in own)))
+            own_penalty = FAILED_TASK_PENALTY if persona in (failed or ()) else 0
+            score_by_persona[persona] = max(5 if real else 30, min(98, 100 - sum(SEVERITY_WEIGHT[i["severity"]] for i in own) - own_penalty))
 
         expected = resolve_goal(self.seed, run["goal"])["expected_steps"]
-        avg_steps = round(expected + 0.4 * len(issues), 1)
+        if avg_steps is None:
+            avg_steps = round(expected + 0.4 * len(issues), 1)
 
         return {
             "ux_score": score,

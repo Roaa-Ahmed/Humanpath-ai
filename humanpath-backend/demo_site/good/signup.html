@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Create account</title>
+<style>body{font-family:sans-serif;padding:24px} input{display:block;margin:4px 0 12px;padding:10px;width:260px} .err{color:#a00000} button{padding:12px 20px;min-height:44px} :focus-visible{outline:3px solid #0b57d0}</style></head>
+<body><main><h1>Create your account</h1>
+<form id="f" novalidate>
+ <label for="n">Full name</label><input id="n" name="fullname" autocomplete="name" required aria-describedby="e">
+ <label for="m">Email</label><input id="m" name="email" type="email" autocomplete="email" required aria-describedby="e">
+ <label for="p">Password</label><input id="p" name="password" type="password" autocomplete="new-password" required minlength="8" aria-describedby="e ph">
+ <p id="ph">At least 8 characters.</p>
+ <div class="err" id="e" role="alert"></div>
+ <button type="submit">Create account</button>
+</form></main>
+<script>
+document.getElementById('f').addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target;
+ const empty=[...f.querySelectorAll('input')].filter(i=>!i.value);
+ if(empty.length){empty.forEach(i=>i.setAttribute('aria-invalid','true'));document.getElementById('e').textContent='Please fill in all fields';empty[0].focus();return}
+ location.href='/good/welcome.html';
+});
+</script></body></html>

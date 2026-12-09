@@ -3,6 +3,9 @@ uvicorn[standard]>=0.29,<1.0
 pydantic>=2.6,<3.0
 # Real-browser engine (Member 4). After installing run:  python -m playwright install chromium
 playwright>=1.45,<2.0
+# AI agents (Member 3): Gemini over REST, LangGraph orchestrator, .env support
+langgraph>=1.0
+python-dotenv>=1.0
 # tests only
 pytest>=8.0
 pytest-asyncio>=0.23

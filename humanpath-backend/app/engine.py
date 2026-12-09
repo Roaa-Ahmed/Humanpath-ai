@@ -69,6 +69,15 @@ class Engine:
                 log.warning("Real-browser engine disabled: %s", self.browser_error)
                 if self.mode == "browser":
                     raise
+        # Member 3: AI agents (Gemini persona planners + Main Analysis Agent) orchestrated with LangGraph.
+        # Without GEMINI_API_KEY (or HUMANPATH_AI=off) the orchestrator runs Kareem's rule-based agents.
+        self.ai = None
+        if self.runner is not None:
+            try:
+                from .ai import AIOrchestrator
+                self.ai = AIOrchestrator()
+            except Exception as exc:  # never let the AI layer stop the backend from starting
+                log.warning("AI layer disabled: %s", exc)
 
     @property
     def browser_enabled(self) -> bool:
@@ -203,7 +212,10 @@ class Engine:
             "goal": run["goal"], "personas": run["personas"], "started_at": run["created_at"], "engine": "browser",
         })
         try:
-            facts = await self.runner.run(run, self._publisher(run), labels)
+            if self.ai is not None:
+                facts = await self.ai.run(self.runner, run, self._publisher(run), labels)
+            else:
+                facts = await self.runner.run(run, self._publisher(run), labels)
         except Exception as exc:
             from .browser import BrowserUnavailable
             if isinstance(exc, BrowserUnavailable):
